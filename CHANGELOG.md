@@ -21,6 +21,7 @@ All notable changes to Ayo Sudoku! are documented here. The format follows [Keep
 - **6×6 share cards draw box rules at full weight.** Horizontal box lines used the column box count, so 3×2-box puzzles drew their middle rules thin.
 - **Install dismissal resets with the rest of the data.** The flag now lives in versioned settings instead of a loose `ayo.install.dismissed` key.
 - **`icon-512.png` is a real 512×512 image**, and the service worker caches shell entries individually, so one missing asset can no longer leave the cache empty.
+- **Progress rings show their track.** The unfilled arc referenced `--ring-track`, which was never defined; it now uses the border token in both themes.
 
 ## [1.4.6] — 2026-11-08
 

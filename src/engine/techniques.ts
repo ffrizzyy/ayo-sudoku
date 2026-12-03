@@ -177,8 +177,7 @@ function findPointing({ values, candidates, geom }: SearchContext): LogicalStep 
   }
 
   // Line → box (claiming)
-  for (const [lineIndex, line] of [...geom.rows, ...geom.cols].entries()) {
-    const isRow = lineIndex < geom.rows.length;
+  for (const line of [...geom.rows, ...geom.cols]) {
     for (let digit = 1; digit <= geom.size; digit++) {
       if (unitHasDigit(line, values, digit)) continue;
       const cells = cellsWith(line, candidates, digit);
@@ -193,7 +192,7 @@ function findPointing({ values, candidates, geom }: SearchContext): LogicalStep 
         return step("pointing", {
           eliminations,
           cells,
-          unitCells: isRow ? line : line,
+          unitCells: line,
           digit,
         });
       }
@@ -834,19 +833,4 @@ export function gradePuzzle(
 
 export function tierDistance(a: Tier, b: Tier): number {
   return Math.abs((TIER_RANK.get(a) ?? 0) - (TIER_RANK.get(b) ?? 0));
-}
-
-export function describeUnit(unitCells: readonly number[], geom: Geometry): string {
-  if (unitCells.length === geom.size) {
-    const first = unitCells[0];
-    const row = geom.rowOf[first];
-    const col = geom.colOf[first];
-    const isRow = unitCells.every((cell) => geom.rowOf[cell] === row);
-    const isCol = unitCells.every((cell) => geom.colOf[cell] === col);
-    if (isRow) return `row ${row + 1}`;
-    if (isCol) return `column ${col + 1}`;
-  }
-  const boxes = new Set(unitCells.map((cell) => geom.boxOf[cell]));
-  if (boxes.size === 1) return `box ${[...boxes][0] + 1}`;
-  return "the grid";
 }

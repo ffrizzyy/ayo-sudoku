@@ -74,9 +74,10 @@ export function computeStreaks(daily: Record<string, DailyRecord>): { current: n
     }
   }
 
-  const today = Date.parse(`${dateKey()}T00:00:00Z`);
+  const todayKey = dateKey();
+  const today = Date.parse(`${todayKey}T00:00:00Z`);
   let cursor = today;
-  if (!daily[dateKey()]) cursor = today - 86400000;
+  if (!daily[todayKey]) cursor = today - 86400000;
   let current = 0;
   while (daily[dateKey(cursor)]) {
     current++;
@@ -190,11 +191,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
       }
 
       let nextMeta = meta;
-      const languages = new Set(meta.languagesPlayed);
       const lessons = new Set(meta.lessonsLearned);
       if (result.lessonId) lessons.add(result.lessonId);
-      if (languages.size !== meta.languagesPlayed.length || lessons.size !== meta.lessonsLearned.length) {
-        nextMeta = { ...meta, languagesPlayed: [...languages], lessonsLearned: [...lessons] };
+      if (lessons.size !== meta.lessonsLearned.length) {
+        nextMeta = { ...meta, lessonsLearned: [...lessons] };
         writeMeta(nextMeta);
         setMeta(nextMeta);
       }

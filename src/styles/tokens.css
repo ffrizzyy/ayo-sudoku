@@ -6,8 +6,6 @@
   --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Code", Consolas, monospace;
 
   --bg: #f2f2f7;
-  --bg-deep: #e9e9f0;
-  --bg-glow: rgba(255, 255, 255, 0.9);
   --surface: #ffffff;
   --surface-2: #f7f7fa;
   --surface-3: #efeff4;
@@ -18,9 +16,10 @@
   --ink: #111114;
   --ink-2: rgba(60, 60, 67, 0.64);
   --ink-3: rgba(60, 60, 67, 0.4);
-  --ink-invert: #ffffff;
   --line: rgba(60, 60, 67, 0.12);
   --line-strong: rgba(60, 60, 67, 0.24);
+  /* Unfilled part of a progress ring; follows --line in every theme. */
+  --ring-track: var(--line);
 
   --accent: #0a84ff;
   --accent-strong: #0060df;
@@ -30,13 +29,10 @@
   --accent-ink: color-mix(in srgb, var(--accent) 82%, #000 18%);
 
   --pink: #f2295b;
-  --green: #1e9e4a;
   --success: #1e9e4a;
   --orange: #e86a00;
-  --red: #e0342b;
   --danger: #e0342b;
   --purple: #8b44d8;
-  --teal: #0b8fa3;
   --warning: #c47a00;
 
   --success-soft: color-mix(in srgb, var(--success) 13%, transparent);
@@ -89,13 +85,6 @@
      over whatever the cell already shows. */
   --complete-flash: color-mix(in srgb, var(--accent) 26%, transparent);
 
-  --radius-xs: 8px;
-  --radius-sm: 12px;
-  --radius-md: 18px;
-  --radius-lg: 24px;
-  --radius-xl: 32px;
-  --radius-pill: 999px;
-
   --shadow-card: 0 10px 30px rgba(17, 17, 20, 0.07), 0 1px 2px rgba(17, 17, 20, 0.04);
   --shadow-soft: 0 4px 16px rgba(17, 17, 20, 0.06);
   --shadow-float: 0 18px 50px rgba(17, 17, 20, 0.18);
@@ -107,7 +96,6 @@
   /* Space the fixed tab bar needs below the content; every screen subtracts it
      so short pages never grow a scrollbar and shift the bar sideways. */
   --shell-gutter: calc(var(--tab-height) + var(--safe-bottom) + 26px);
-  --maxw: 1180px;
   /* One page frame for every content screen: header and body share this
      width, so the title never shifts when you change tabs. */
   --screen-w: 1080px;
@@ -117,8 +105,6 @@
 
 [data-theme="dark"] {
   --bg: #000000;
-  --bg-deep: #0b0b0f;
-  --bg-glow: rgba(40, 40, 48, 0.35);
   --surface: #1c1c1e;
   --surface-2: #242427;
   --surface-3: #2c2c2e;
@@ -129,7 +115,6 @@
   --ink: #ffffff;
   --ink-2: rgba(235, 235, 245, 0.62);
   --ink-3: rgba(235, 235, 245, 0.38);
-  --ink-invert: #111114;
   --line: rgba(235, 235, 245, 0.13);
   --line-strong: rgba(235, 235, 245, 0.26);
 
@@ -249,15 +234,11 @@
 [data-cvd="protanopia"] {
   --success: #0072b2;
   --danger: #d55e00;
-  --red: #d55e00;
-  --green: #0072b2;
   --warning: #a86f00;
 }
 [data-cvd="tritanopia"] {
   --success: #009e73;
   --danger: #b34d86;
-  --red: #b34d86;
-  --green: #009e73;
   --warning: #a86f00;
 }
 
