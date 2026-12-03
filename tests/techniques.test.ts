@@ -39,25 +39,20 @@ const CONFIGS: Array<{ variant: Variant; size: 4 | 6 | 9 }> = [
   { variant: "thermo", size: 9 },
 ];
 
-function samplePuzzles(count: number): PuzzleDef[] {
-  const puzzles: PuzzleDef[] = [];
-  for (let index = 0; index < count; index++) {
-    const config = CONFIGS[index % CONFIGS.length];
-    const tier = TIERS[index % TIERS.length];
-    const result = generatePuzzle({
-      tier,
-      spec: makeSpec(config.size, config.variant),
-      seed: `soundness-${index}`,
-    });
-    puzzles.push(result.puzzle);
-  }
-  return puzzles;
+function samplePuzzle(index: number): PuzzleDef {
+  const config = CONFIGS[index % CONFIGS.length];
+  const tier = TIERS[index % TIERS.length];
+  return generatePuzzle({
+    tier,
+    spec: makeSpec(config.size, config.variant),
+    seed: `soundness-${index}`,
+  }).puzzle;
 }
 
 describe("technique soundness", () => {
   it("replays sampled puzzles without an unsound step", () => {
-    for (const puzzle of samplePuzzles(SOUNDNESS_N)) {
-      expect(() => replayPuzzle(puzzle, { set: "extended" })).not.toThrow();
+    for (let index = 0; index < SOUNDNESS_N; index++) {
+      expect(() => replayPuzzle(samplePuzzle(index), { set: "extended" })).not.toThrow();
     }
   }, 120000);
 

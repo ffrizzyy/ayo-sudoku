@@ -2,6 +2,17 @@
 
 All notable changes to Ayo Sudoku! are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Conventional Commits](https://www.conventionalcommits.org/).
 
+## [Unreleased]
+
+### Added
+
+- **Hints explain four more techniques.** Hidden triples, skyscrapers, two-string kites and W-Wings now appear by name, with the cells to look at and the candidate to remove, on classic boards and on Killer and Thermo boards through their cage and thermometer candidates. A hint still reveals a solution cell only when no technique applies.
+- **Imports are graded with the extended solver when needed.** A shared or pasted puzzle that the core technique set cannot finish is now graded with the full set, so its tier and technique list reflect the hardest step it actually needs. Puzzles the core set can solve keep exactly the tier and techniques they had before.
+
+### Changed
+
+- **Seeded puzzles are unchanged.** Generation and the default grader still use the original nine techniques; every daily and generated board is byte-identical, guarded by a golden snapshot.
+
 ## [1.4.6] — 2026-11-08
 
 ### Changed
