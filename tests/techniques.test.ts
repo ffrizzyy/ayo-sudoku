@@ -264,3 +264,54 @@ describe("skyscraper", () => {
     expect(step!.eliminations).toContainEqual({ cell: 60, digits: [1] });
   });
 });
+
+describe("twoStringKite", () => {
+  it("does not fire when the linked cells sit in different boxes", () => {
+    const { state, geom } = handBuiltState([
+      [0, [1]],
+      [1, [1]],
+      [13, [1]],
+      [22, [1]],
+    ]);
+    expect(findTechnique(state, geom, "twoStringKite")).toBeNull();
+  });
+
+  it("does not fire when no shared peer holds the digit", () => {
+    const { state, geom } = handBuiltState([
+      [3, [1]],
+      [6, [1]],
+      [13, [1]],
+      [40, [1]],
+    ]);
+    expect(findTechnique(state, geom, "twoStringKite")).toBeNull();
+  });
+
+  it("eliminates the digit from a cell that sees both tails", () => {
+    const { state, geom } = handBuiltState([
+      [3, [1]],
+      [6, [1]],
+      [13, [1]],
+      [40, [1]],
+      [42, [1]],
+    ]);
+    const step = findTechnique(state, geom, "twoStringKite");
+    expect(step).not.toBeNull();
+    expect(step!.eliminations).toContainEqual({ cell: 42, digits: [1] });
+  });
+
+  it("works with the two-by-three boxes of a six-by-six board", () => {
+    const { state, geom } = handBuiltState(
+      [
+        [0, [1]],
+        [3, [1]],
+        [7, [1]],
+        [25, [1]],
+        [27, [1]],
+      ],
+      makeSpec(6),
+    );
+    const step = findTechnique(state, geom, "twoStringKite");
+    expect(step).not.toBeNull();
+    expect(step!.eliminations).toContainEqual({ cell: 27, digits: [1] });
+  });
+});

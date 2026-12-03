@@ -484,6 +484,51 @@ function findSkyscraper({ values, candidates, geom }: SearchContext): LogicalSte
   return null;
 }
 
+function findTwoStringKite({ values, candidates, geom }: SearchContext): LogicalStep | null {
+  for (let digit = 1; digit <= geom.size; digit++) {
+    const bit = digitMask(digit);
+    const rowPairs = geom.rows
+      .map((row, index) => ({
+        index,
+        cells: row.filter((cell) => !values[cell] && (candidates[cell] & bit) !== 0),
+      }))
+      .filter((pair) => pair.cells.length === 2);
+    if (!rowPairs.length) continue;
+    const colPairs = geom.cols
+      .map((col, index) => ({
+        index,
+        cells: col.filter((cell) => !values[cell] && (candidates[cell] & bit) !== 0),
+      }))
+      .filter((pair) => pair.cells.length === 2);
+    for (const rowPair of rowPairs) {
+      for (const colPair of colPairs) {
+        // A shared candidate cell means the row and column are not independent.
+        if (rowPair.cells.some((cell) => colPair.cells.includes(cell))) continue;
+        for (const rowKnot of rowPair.cells) {
+          for (const colKnot of colPair.cells) {
+            if (geom.boxOf[rowKnot] !== geom.boxOf[colKnot]) continue;
+            const rowTail = rowPair.cells.find((cell) => cell !== rowKnot);
+            const colTail = colPair.cells.find((cell) => cell !== colKnot);
+            if (rowTail === undefined || colTail === undefined || rowTail === colTail) continue;
+            const eliminations = commonPeers(rowTail, colTail, geom)
+              .filter((cell) => !values[cell] && (candidates[cell] & bit) !== 0)
+              .map((cell) => ({ cell, digits: [digit] }));
+            if (eliminations.length) {
+              return step("twoStringKite", {
+                eliminations,
+                cells: [...rowPair.cells, ...colPair.cells],
+                unitCells: [...geom.rows[rowPair.index], ...geom.cols[colPair.index]],
+                digit,
+              });
+            }
+          }
+        }
+      }
+    }
+  }
+  return null;
+}
+
 function findXYWing({ values, candidates, geom }: SearchContext): LogicalStep | null {
   for (let pivot = 0; pivot < geom.cellCount; pivot++) {
     if (values[pivot]) continue;
@@ -590,6 +635,7 @@ const SEARCHES: readonly SearchEntry[] = [
   { id: "hiddenTriple", set: "extended", run: findHiddenTriple },
   { id: "xWing", set: "core", run: findXWing },
   { id: "skyscraper", set: "extended", run: findSkyscraper },
+  { id: "twoStringKite", set: "extended", run: findTwoStringKite },
   { id: "xyWing", set: "core", run: findXYWing },
   { id: "swordfish", set: "core", run: findSwordfish },
 ];
