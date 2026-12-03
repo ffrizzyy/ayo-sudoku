@@ -118,7 +118,7 @@ interface LoadingState {
 
 export function App() {
   const { t } = useI18n();
-  const { settings } = useSettings();
+  const { settings, update } = useSettings();
   const { push } = useToast();
   const data = useData();
   const generate = useGenerator();
@@ -129,13 +129,6 @@ export function App() {
   const [replayOnboarding, setReplayOnboarding] = useState(false);
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
   const [installed, setInstalled] = useState(isStandalone);
-  const [installDismissed, setInstallDismissed] = useState(() => {
-    try {
-      return localStorage.getItem("ayo.install.dismissed") === "1";
-    } catch {
-      return false;
-    }
-  });
   const [updateReady, setUpdateReady] = useState<ServiceWorkerRegistration | null>(null);
   const generationId = useRef(0);
 
@@ -366,12 +359,7 @@ export function App() {
   };
 
   const dismissInstall = () => {
-    setInstallDismissed(true);
-    try {
-      localStorage.setItem("ayo.install.dismissed", "1");
-    } catch {
-      // ignore
-    }
+    update({ installDismissed: true });
   };
 
   const requestInstall = async () => {
@@ -543,7 +531,7 @@ export function App() {
         </div>
       ) : null}
 
-      {showTabs && !updateReady && installPrompt && !installDismissed && !installed ? (
+      {showTabs && !updateReady && installPrompt && !settings.installDismissed && !installed ? (
         <div className="app-banner install-banner">
           <Icon name="download" size={18} />
           <span>{t("pwa.install")}</span>

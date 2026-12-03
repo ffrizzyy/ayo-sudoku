@@ -34,6 +34,7 @@ export interface Settings {
   leftHanded: boolean;
   keepAwake: boolean;
   onboardingDone: boolean;
+  installDismissed: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -55,6 +56,7 @@ export const DEFAULT_SETTINGS: Settings = {
   leftHanded: false,
   keepAwake: false,
   onboardingDone: false,
+  installDismissed: false,
 };
 
 const STORAGE_KEY = "ayo.settings.v1";
@@ -67,20 +69,36 @@ function detectLocale(): string {
   return "en";
 }
 
+/** Older builds kept the install-prompt dismissal outside settings. */
+function takeLegacyInstallDismissed(): boolean {
+  try {
+    const value = localStorage.getItem("ayo.install.dismissed");
+    if (value === null) return false;
+    localStorage.removeItem("ayo.install.dismissed");
+    return value === "1";
+  } catch {
+    return false;
+  }
+}
+
 function loadSettings(): Settings {
+  const legacyInstall = takeLegacyInstallDismissed();
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { ...DEFAULT_SETTINGS, locale: detectLocale() };
+    if (!raw) {
+      return { ...DEFAULT_SETTINGS, locale: detectLocale(), installDismissed: legacyInstall };
+    }
     const parsed = JSON.parse(raw) as Partial<Settings>;
     return {
       ...DEFAULT_SETTINGS,
       ...parsed,
+      installDismissed: parsed.installDismissed ?? legacyInstall,
       highlight: { ...DEFAULT_SETTINGS.highlight, ...(parsed.highlight ?? {}) },
       sound: { ...DEFAULT_SETTINGS.sound, ...(parsed.sound ?? {}) },
       schemaVersion: 1,
     };
   } catch {
-    return { ...DEFAULT_SETTINGS, locale: detectLocale() };
+    return { ...DEFAULT_SETTINGS, locale: detectLocale(), installDismissed: legacyInstall };
   }
 }
 
