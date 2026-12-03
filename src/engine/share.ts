@@ -274,7 +274,11 @@ export function puzzleFromValues(
   if (solutions !== 1) throw new Error(solutions === 0 ? "puzzle.invalid" : "puzzle.multiple");
   const solution = solve(values, spec, cageList, thermoList);
   if (!solution) throw new Error("puzzle.invalid");
-  const grade = gradePuzzle(values, spec);
+  // Grade with the core set first so imported puzzles keep the same tier and
+  // technique mix they were generated with; only fall back to the extended set
+  // when the core solver cannot finish.
+  let grade = gradePuzzle(values, spec);
+  if (!grade.solved) grade = gradePuzzle(values, spec, "extended");
   const resolvedTier = tier ?? grade.hardestTier;
   const givens = values.map((value) => (value ? String(value) : "0")).join("");
   const solutionString = solution.map((value) => String(value)).join("");

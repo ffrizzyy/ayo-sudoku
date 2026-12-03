@@ -13,6 +13,7 @@ import {
   parseGrid,
   planHint,
   puzzleFromShareCode,
+  puzzleFromValues,
   solve,
   stateFromValues,
 } from "../src/engine";
@@ -450,6 +451,35 @@ describe("share codes", () => {
     const decoded = decodeShareCode(encodeShareCode(result.puzzle));
     expect(decoded.spec.variant).toBe("diagonal");
     expect(decoded.givens).toBe(result.puzzle.givens);
+  }, 30000);
+
+  it("keeps the core grading of a core-solvable import", () => {
+    const spec = makeSpec(9);
+    const result = generatePuzzle({ tier: "hard", spec, seed: "import-core" });
+    const values = parseGrid(result.puzzle.givens, getGeometry(spec));
+    const core = gradePuzzle(values, spec);
+    expect(core.solved).toBe(true);
+    const imported = puzzleFromValues(values, spec);
+    expect(imported.tier).toBe(core.hardestTier);
+    expect(imported.techniques).toEqual(
+      Object.fromEntries(Object.entries(core.techniques).filter(([, count]) => (count ?? 0) > 0)),
+    );
+  }, 30000);
+
+  it("falls back to the extended grading for an import the core set cannot finish", () => {
+    const spec = makeSpec(9);
+    const values = parseGrid(
+      "530000900070100048000002007800060403406000001010004856000037000080410000040280170",
+      getGeometry(spec),
+    );
+    expect(gradePuzzle(values, spec).solved).toBe(false);
+    const extended = gradePuzzle(values, spec, "extended");
+    expect(extended.solved).toBe(true);
+    const imported = puzzleFromValues(values, spec);
+    expect(imported.tier).toBe(extended.hardestTier);
+    expect(imported.tier).toBe("expert");
+    expect(imported.techniques.skyscraper).toBe(1);
+    expect(imported.solution).toBe(SOLUTION);
   }, 30000);
 });
 
