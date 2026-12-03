@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import fixtureData from "./fixtures/technique-fixtures.json";
 import {
+  applyStep,
+  digitMask,
   findStep,
   findTechnique,
   formatGrid,
@@ -55,7 +57,7 @@ function samplePuzzles(count: number): PuzzleDef[] {
 describe("technique soundness", () => {
   it("replays sampled puzzles without an unsound step", () => {
     for (const puzzle of samplePuzzles(SOUNDNESS_N)) {
-      expect(() => replayPuzzle(puzzle)).not.toThrow();
+      expect(() => replayPuzzle(puzzle, { set: "extended" })).not.toThrow();
     }
   }, 120000);
 
@@ -115,6 +117,7 @@ describe("technique sets", () => {
 interface FixtureEntry {
   technique: TechniqueId;
   values: string;
+  candidates: number[];
   solution: string;
   spec: BoardSpec;
   seed: string;
@@ -122,16 +125,86 @@ interface FixtureEntry {
 
 const fixtures = fixtureData as unknown as FixtureEntry[];
 
+function fixturePuzzle(fixture: FixtureEntry): PuzzleDef {
+  return {
+    id: fixture.seed,
+    spec: fixture.spec,
+    givens: fixture.values,
+    solution: fixture.solution,
+    tier: "master",
+    gradeScore: 0,
+    techniques: {},
+    source: "generated",
+  };
+}
+
+function handBuiltState(entries: Array<[cell: number, digits: number[]]>) {
+  const spec = makeSpec(9);
+  const geom = getGeometry(spec);
+  const candidates = new Uint16Array(geom.cellCount);
+  for (const [cell, digits] of entries) {
+    candidates[cell] = digits.reduce((mask, digit) => mask | digitMask(digit), 0);
+  }
+  const values = new Array<number>(geom.cellCount).fill(0);
+  return { state: { values, candidates }, geom };
+}
+
 describe("technique fixtures", () => {
   it("fires each recorded technique as the first extended step", () => {
     expect(fixtures.length).toBeGreaterThan(0);
     for (const fixture of fixtures) {
       const geom = getGeometry(fixture.spec);
-      const state = stateFromValues(parseGrid(fixture.values, geom), geom);
+      const state = {
+        values: parseGrid(fixture.values, geom),
+        candidates: Uint16Array.from(fixture.candidates),
+      };
       expect(findStep(state, geom, "extended")?.technique, fixture.seed).toBe(fixture.technique);
-      expect(findTechnique(state, geom, fixture.technique)?.technique, fixture.seed).toBe(
-        fixture.technique,
-      );
+      const step = findTechnique(state, geom, fixture.technique);
+      expect(step, fixture.seed).not.toBeNull();
+      expect(step!.technique, fixture.seed).toBe(fixture.technique);
+      for (const placement of step!.placements) {
+        expect(Number(fixture.solution[placement.cell]), fixture.seed).toBe(placement.digit);
+      }
+      for (const elimination of step!.eliminations) {
+        expect(elimination.digits, fixture.seed).not.toContain(
+          Number(fixture.solution[elimination.cell]),
+        );
+      }
+      expect(applyStep(state, step!, geom), fixture.seed).toBe(true);
+      expect(() => replayPuzzle(fixturePuzzle(fixture), { set: "extended" }), fixture.seed).not.toThrow();
     }
+  });
+});
+
+describe("hiddenTriple", () => {
+  it("does not fire when the candidates span four cells", () => {
+    const { state, geom } = handBuiltState([
+      [0, [1]],
+      [1, [1, 2]],
+      [2, [2, 3]],
+      [3, [3]],
+    ]);
+    expect(findTechnique(state, geom, "hiddenTriple")).toBeNull();
+  });
+
+  it("does not fire when one digit has a single cell", () => {
+    const { state, geom } = handBuiltState([
+      [0, [1, 2]],
+      [1, [2, 3]],
+      [2, [3]],
+    ]);
+    expect(findTechnique(state, geom, "hiddenTriple")).toBeNull();
+  });
+
+  it("removes candidates outside the three shared cells", () => {
+    const { state, geom } = handBuiltState([
+      [0, [1, 2, 4]],
+      [1, [1, 3]],
+      [2, [2, 3]],
+    ]);
+    const step = findTechnique(state, geom, "hiddenTriple");
+    expect(step).not.toBeNull();
+    expect(step!.technique).toBe("hiddenTriple");
+    expect(step!.eliminations).toContainEqual({ cell: 0, digits: [4] });
   });
 });

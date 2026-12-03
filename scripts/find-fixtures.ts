@@ -17,6 +17,8 @@ import {
 interface Fixture {
   technique: TechniqueId;
   values: string;
+  /** Exact candidate masks at the recorded moment; prior eliminations matter. */
+  candidates: number[];
   solution: string;
   spec: { size: Size; boxRows: number; boxCols: number; variant: Variant };
   seed: string;
@@ -56,6 +58,7 @@ function walkForFixture(id: TechniqueId, size: Size, tier: Tier, seed: string): 
       return {
         technique: id,
         values: state.values.map((value) => (value ? String(value) : "0")).join(""),
+        candidates: Array.from(state.candidates),
         solution,
         spec,
         seed,
@@ -79,7 +82,7 @@ if (!args.id) {
 const id = args.id as TechniqueId;
 
 const found: Fixture[] = [];
-for (let index = 0; found.length < args.count && index < 400; index++) {
+for (let index = 0; found.length < args.count && index < 800; index++) {
   const size = args.sizes[index % args.sizes.length];
   const tier = TIERS[index % TIERS.length];
   const seed = `fixture-${id}-${size}-${index}`;

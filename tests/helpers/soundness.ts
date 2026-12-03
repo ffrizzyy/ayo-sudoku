@@ -1,10 +1,18 @@
 import { getGeometry, parseGrid } from "../../src/engine/board";
-import { applyStep, findStep, stateFromValues, type TechniqueState } from "../../src/engine/techniques";
+import {
+  applyStep,
+  findStep,
+  stateFromValues,
+  type TechniqueSet,
+  type TechniqueState,
+} from "../../src/engine/techniques";
 import type { PuzzleDef } from "../../src/engine/types";
 
 export interface SoundnessOptions {
   /** Hard cap on replays so a non-terminating search fails instead of hanging. */
   maxSteps?: number;
+  /** Which search set to replay with. Defaults to core. */
+  set?: TechniqueSet;
 }
 
 interface Snapshot {
@@ -52,7 +60,7 @@ export function replayPuzzle(puzzle: PuzzleDef, options: SoundnessOptions = {}):
 
   for (let index = 0; index < maxSteps; index++) {
     if (state.values.every((value) => value > 0)) return steps;
-    const step = findStep(state, geom);
+    const step = findStep(state, geom, options.set ?? "core");
     if (!step) return steps;
 
     for (const placement of step.placements) {

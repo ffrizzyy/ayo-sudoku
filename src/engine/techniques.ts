@@ -10,8 +10,12 @@ export type TechniqueId =
   | "nakedPair"
   | "hiddenPair"
   | "nakedTriple"
+  | "hiddenTriple"
   | "xWing"
+  | "skyscraper"
+  | "twoStringKite"
   | "xyWing"
+  | "wWing"
   | "swordfish";
 
 export const TECHNIQUE_WEIGHTS: Record<TechniqueId, number> = {
@@ -21,8 +25,12 @@ export const TECHNIQUE_WEIGHTS: Record<TechniqueId, number> = {
   nakedPair: 6,
   hiddenPair: 8,
   nakedTriple: 11,
+  hiddenTriple: 13,
   xWing: 16,
+  skyscraper: 22,
+  twoStringKite: 22,
   xyWing: 24,
+  wWing: 26,
   swordfish: 30,
 };
 
@@ -33,8 +41,12 @@ export const TECHNIQUE_TIER: Record<TechniqueId, Tier> = {
   nakedPair: "medium",
   hiddenPair: "hard",
   nakedTriple: "hard",
+  hiddenTriple: "hard",
   xWing: "expert",
+  skyscraper: "expert",
+  twoStringKite: "expert",
   xyWing: "master",
+  wWing: "master",
   swordfish: "master",
 };
 
@@ -281,6 +293,50 @@ function findNakedTriple({ values, candidates, geom }: SearchContext): LogicalSt
   return null;
 }
 
+function findHiddenTriple({ values, candidates, geom }: SearchContext): LogicalStep | null {
+  for (const unit of geom.units) {
+    const present = new Set(unit.map((cell) => values[cell]).filter(Boolean));
+    const digits = Array.from({ length: geom.size }, (_, i) => i + 1).filter(
+      (digit) => !present.has(digit),
+    );
+    for (let i = 0; i < digits.length; i++) {
+      for (let j = i + 1; j < digits.length; j++) {
+        for (let k = j + 1; k < digits.length; k++) {
+          const d1 = digits[i];
+          const d2 = digits[j];
+          const d3 = digits[k];
+          // Each digit must live in two or three cells; a single cell would be
+          // a hidden single, and more than three cannot fit the triple.
+          const cells1 = cellsWith(unit, candidates, d1);
+          if (cells1.length < 2 || cells1.length > 3) continue;
+          const cells2 = cellsWith(unit, candidates, d2);
+          if (cells2.length < 2 || cells2.length > 3) continue;
+          const cells3 = cellsWith(unit, candidates, d3);
+          if (cells3.length < 2 || cells3.length > 3) continue;
+          const union = new Set([...cells1, ...cells2, ...cells3]);
+          if (union.size !== 3) continue;
+          const keep = digitMask(d1) | digitMask(d2) | digitMask(d3);
+          const cells = [...union];
+          const eliminations: Elimination[] = [];
+          for (const cell of cells) {
+            const removed = maskToDigits(candidates[cell] & ~keep);
+            if (removed.length) eliminations.push({ cell, digits: removed });
+          }
+          if (eliminations.length) {
+            return step("hiddenTriple", {
+              eliminations,
+              cells,
+              unitCells: unit,
+              digit: d1,
+            });
+          }
+        }
+      }
+    }
+  }
+  return null;
+}
+
 function findXWing({ values, candidates, geom }: SearchContext): LogicalStep | null {
   for (let digit = 1; digit <= geom.size; digit++) {
     const bit = digitMask(digit);
@@ -459,6 +515,7 @@ const SEARCHES: readonly SearchEntry[] = [
   { id: "nakedPair", set: "core", run: findNakedPair },
   { id: "hiddenPair", set: "core", run: findHiddenPair },
   { id: "nakedTriple", set: "core", run: findNakedTriple },
+  { id: "hiddenTriple", set: "extended", run: findHiddenTriple },
   { id: "xWing", set: "core", run: findXWing },
   { id: "xyWing", set: "core", run: findXYWing },
   { id: "swordfish", set: "core", run: findSwordfish },
