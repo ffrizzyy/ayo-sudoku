@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import fixtureData from "./fixtures/technique-fixtures.json";
 import {
   findStep,
   findTechnique,
@@ -10,7 +11,9 @@ import {
   SEARCH_ORDER,
   stateFromValues,
   TECHNIQUE_WEIGHTS,
+  type BoardSpec,
   type PuzzleDef,
+  type TechniqueId,
   type Tier,
   type Variant,
 } from "../src/engine";
@@ -106,5 +109,29 @@ describe("technique sets", () => {
     const geom = getGeometry(spec);
     const state = stateFromValues(parseGrid(PUZZLE, geom), geom);
     expect(findStep(state, geom, "extended")).toEqual(findStep(state, geom, "core"));
+  });
+});
+
+interface FixtureEntry {
+  technique: TechniqueId;
+  values: string;
+  solution: string;
+  spec: BoardSpec;
+  seed: string;
+}
+
+const fixtures = fixtureData as unknown as FixtureEntry[];
+
+describe("technique fixtures", () => {
+  it("fires each recorded technique as the first extended step", () => {
+    expect(fixtures.length).toBeGreaterThan(0);
+    for (const fixture of fixtures) {
+      const geom = getGeometry(fixture.spec);
+      const state = stateFromValues(parseGrid(fixture.values, geom), geom);
+      expect(findStep(state, geom, "extended")?.technique, fixture.seed).toBe(fixture.technique);
+      expect(findTechnique(state, geom, fixture.technique)?.technique, fixture.seed).toBe(
+        fixture.technique,
+      );
+    }
   });
 });
