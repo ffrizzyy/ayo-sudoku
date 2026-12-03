@@ -1,6 +1,6 @@
 /* Ayo Sudoku! service worker. Offline shell plus runtime caching. Made by ffrizzy. */
 
-const VERSION = "ayo-sudoku-v1.0.21";
+const VERSION = "ayo-sudoku-v1.0.22";
 const SHELL_CACHE = `${VERSION}-shell`;
 const ASSET_CACHE = `${VERSION}-assets`;
 const SHELL = [
@@ -14,7 +14,6 @@ const SHELL = [
   "/icons/icon-512.png",
   "/icons/maskable-512.png",
   "/icons/apple-touch-icon.png",
-  "/og.png",
 ];
 const NAVIGATION_TIMEOUT = 4000;
 const KILL_CHECK_INTERVAL = 60 * 60 * 1000;
@@ -26,7 +25,9 @@ self.addEventListener("install", (event) => {
 
 async function precache() {
   const cache = await caches.open(SHELL_CACHE);
-  await cache.addAll(SHELL).catch(() => undefined);
+  // Cache each entry on its own: addAll() is atomic, so one failing asset
+  // would leave the whole shell uncached while the worker still activates.
+  await Promise.allSettled(SHELL.map((url) => cache.add(url)));
   await precacheAssets(cache);
 }
 
