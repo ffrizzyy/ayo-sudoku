@@ -69,6 +69,17 @@
   /* Matching pencil marks: a full luminance flip, so it reads without colour. */
   --mark-hit-bg: var(--ink);
   --mark-hit-ink: var(--surface);
+  /* Cell colour labels: nine hues that stay distinct on the board tint and as
+     solid swatches. Kept in step with the dark overrides below. */
+  --mark-1: #e0342b;
+  --mark-2: #e8680a;
+  --mark-3: #c49a00;
+  --mark-4: #1e9e4a;
+  --mark-5: #0b8fa3;
+  --mark-6: #0a84ff;
+  --mark-7: #8b44d8;
+  --mark-8: #f2295b;
+  --mark-9: #6b6b76;
   --selected-bg: var(--accent);
   --selected-ink: #ffffff;
   --conflict-bg: color-mix(in srgb, var(--danger) 18%, var(--surface));
@@ -138,6 +149,15 @@
   --candidate-bg: color-mix(in srgb, var(--accent) 30%, #1d1d20);
   --mark-hit-bg: #ffffff;
   --mark-hit-ink: #111114;
+  --mark-1: #ff6b61;
+  --mark-2: #ff9f3d;
+  --mark-3: #e8c547;
+  --mark-4: #3ecf6b;
+  --mark-5: #38c6d9;
+  --mark-6: #3d9bff;
+  --mark-7: #b47bff;
+  --mark-8: #ff4f7b;
+  --mark-9: #a1a1ad;
   --conflict-bg: color-mix(in srgb, var(--danger) 30%, #1d1d20);
   --hint-bg: color-mix(in srgb, var(--warning) 30%, #1d1d20);
   --hint-unit-bg: color-mix(in srgb, var(--warning) 15%, #1d1d20);
