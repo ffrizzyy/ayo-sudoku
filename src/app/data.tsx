@@ -37,6 +37,7 @@ interface DataValue {
   packs: PackProgress;
   achievements: Record<string, number>;
   meta: Meta;
+  totals: Totals;
   totalStars: number;
   currentStreak: number;
   bestStreak: number;
@@ -306,6 +307,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       packs,
       achievements,
       meta,
+      totals,
       totalStars: stars,
       currentStreak: streaks.current,
       bestStreak: streaks.best,

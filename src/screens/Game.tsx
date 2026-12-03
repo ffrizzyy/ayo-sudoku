@@ -83,7 +83,7 @@ interface GameScreenProps {
 export function GameScreen({ initial, onQuitHome, onNextPuzzle, exitLabel }: GameScreenProps) {
   const { t, locale } = useI18n();
   const { settings } = useSettings();
-  const { recordResult, noteInputMode, noteLanguage } = useData();
+  const { recordResult, noteInputMode, noteLanguage, totals } = useData();
   const { push } = useToast();
 
   const [session, setSession] = useState<SavedGame>(initial);
@@ -128,6 +128,7 @@ export function GameScreen({ initial, onQuitHome, onNextPuzzle, exitLabel }: Gam
   const [statusOpen, setStatusOpen] = useState(false);
   const [confirmAction, setConfirmAction] = useState<"restart" | "quit" | null>(null);
   const [announcement, setAnnouncement] = useState("");
+  const [newBest, setNewBest] = useState(false);
 
   const updateSession = useCallback((next: SavedGame, save = true) => {
     sessionRef.current = next;
@@ -719,6 +720,13 @@ export function GameScreen({ initial, onQuitHome, onNextPuzzle, exitLabel }: Gam
       livesLeft: session.livesLeft,
       dailyDate: session.dailyDate ?? (session.mode === "daily" ? dateKey() : undefined),
     };
+    const previous = totals.best[session.puzzle.id];
+    setNewBest(
+      won &&
+        (!previous ||
+          stars > previous.stars ||
+          (stars === previous.stars && result.timeMs < previous.timeMs)),
+    );
     const unlocked = recordResult(result);
     if (unlocked.length) {
       for (const id of unlocked) {
@@ -727,7 +735,7 @@ export function GameScreen({ initial, onQuitHome, onNextPuzzle, exitLabel }: Gam
     }
     if (session.mode === "learn" && won) push(t("toast.lessonDone"), "success");
     if (session.mode === "daily" && won) push(t("daily.solvedToday"), "success");
-  }, [session, par, recordResult, push, t]);
+  }, [session, par, totals, recordResult, push, t]);
 
   const selectCell = useCallback(
     (cell: number, extend: boolean) => {
@@ -893,6 +901,7 @@ export function GameScreen({ initial, onQuitHome, onNextPuzzle, exitLabel }: Gam
     updateSession(fresh);
     recordedRef.current = false;
     warnedRef.current = false;
+    setNewBest(false);
     wrongRef.current = new Set();
     setWrongCells(new Set());
     const firstEmpty = fresh.cells.findIndex((cell) => !cell.value);
@@ -1393,7 +1402,7 @@ export function GameScreen({ initial, onQuitHome, onNextPuzzle, exitLabel }: Gam
               <strong>{hintCount}</strong>
             </div>
           </div>
-          {session.elapsedMs <= par ? <Pill tone="green">{t("game.newBest")}</Pill> : null}
+          {newBest ? <Pill tone="green">{t("game.newBest")}</Pill> : null}
           <div className="win-actions">
             {onNextPuzzle ? (
               <Button variant="primary" size="lg" full icon="play" onClick={onNextPuzzle}>
