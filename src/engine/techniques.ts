@@ -571,6 +571,56 @@ function findXYWing({ values, candidates, geom }: SearchContext): LogicalStep | 
   return null;
 }
 
+function findWWing({ values, candidates, geom }: SearchContext): LogicalStep | null {
+  interface StrongLink {
+    digit: number;
+    a: number;
+    b: number;
+    unit: number[];
+  }
+  const links: StrongLink[] = [];
+  for (const unit of geom.units) {
+    for (let digit = 1; digit <= geom.size; digit++) {
+      if (unitHasDigit(unit, values, digit)) continue;
+      const cells = cellsWith(unit, candidates, digit);
+      if (cells.length === 2) links.push({ digit, a: cells[0], b: cells[1], unit });
+    }
+  }
+  if (!links.length) return null;
+
+  for (let wingA = 0; wingA < geom.cellCount; wingA++) {
+    if (values[wingA]) continue;
+    const mask = candidates[wingA];
+    if (popcount(mask) !== 2) continue;
+    const [first, second] = maskToDigits(mask);
+    for (let wingB = wingA + 1; wingB < geom.cellCount; wingB++) {
+      if (values[wingB] || candidates[wingB] !== mask) continue;
+      if (geom.peers[wingA].includes(wingB)) continue;
+      const peersB = new Set(geom.peers[wingB]);
+      for (const link of links) {
+        if (link.digit !== first && link.digit !== second) continue;
+        const linked =
+          (geom.peers[wingA].includes(link.a) && peersB.has(link.b)) ||
+          (geom.peers[wingA].includes(link.b) && peersB.has(link.a));
+        if (!linked) continue;
+        const digit = link.digit === first ? second : first;
+        const eliminations = commonPeers(wingA, wingB, geom)
+          .filter((cell) => !values[cell] && (candidates[cell] & digitMask(digit)) !== 0)
+          .map((cell) => ({ cell, digits: [digit] }));
+        if (eliminations.length) {
+          return step("wWing", {
+            eliminations,
+            cells: [wingA, wingB, link.a, link.b],
+            unitCells: link.unit,
+            digit,
+          });
+        }
+      }
+    }
+  }
+  return null;
+}
+
 function findSwordfish({ values, candidates, geom }: SearchContext): LogicalStep | null {
   for (let digit = 1; digit <= geom.size; digit++) {
     const bit = digitMask(digit);
@@ -637,6 +687,7 @@ const SEARCHES: readonly SearchEntry[] = [
   { id: "skyscraper", set: "extended", run: findSkyscraper },
   { id: "twoStringKite", set: "extended", run: findTwoStringKite },
   { id: "xyWing", set: "core", run: findXYWing },
+  { id: "wWing", set: "extended", run: findWWing },
   { id: "swordfish", set: "core", run: findSwordfish },
 ];
 

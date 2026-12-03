@@ -315,3 +315,41 @@ describe("twoStringKite", () => {
     expect(step!.eliminations).toContainEqual({ cell: 27, digits: [1] });
   });
 });
+
+describe("wWing", () => {
+  it("does not fire without a strong link between the wings", () => {
+    const { state, geom } = handBuiltState([
+      [0, [1, 2]],
+      [40, [1, 2]],
+      [10, [1]],
+      [13, [1]],
+      [14, [1]],
+      [4, [2]],
+    ]);
+    expect(findTechnique(state, geom, "wWing")).toBeNull();
+  });
+
+  it("does not fire when the wings see each other", () => {
+    const { state, geom } = handBuiltState([
+      [0, [1, 2]],
+      [2, [1, 2]],
+      [10, [1]],
+      [13, [1]],
+      [4, [2]],
+    ]);
+    expect(findTechnique(state, geom, "wWing")).toBeNull();
+  });
+
+  it("removes the linked digit from a cell that sees both wings", () => {
+    const { state, geom } = handBuiltState([
+      [0, [1, 2]],
+      [40, [1, 2]],
+      [10, [1]],
+      [13, [1]],
+      [4, [2]],
+    ]);
+    const step = findTechnique(state, geom, "wWing");
+    expect(step).not.toBeNull();
+    expect(step!.eliminations).toContainEqual({ cell: 4, digits: [2] });
+  });
+});
