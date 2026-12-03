@@ -13,6 +13,15 @@ All notable changes to Ayo Sudoku! are documented here. The format follows [Keep
 
 - **Seeded puzzles are unchanged.** Generation and the default grader still use the original nine techniques; every daily and generated board is byte-identical, guarded by a golden snapshot.
 
+### Fixed
+
+- **Colour marks are visible again.** The nine cell-colour labels referenced palette tokens that were never defined, so swatches and painted cells rendered uncoloured. Light and dark themes now define them.
+- **A record is announced only against the stored best.** The win sheet compared the time to par, so every sub-par finish claimed a personal best; it now compares stars and time to the previous best for that puzzle.
+- **Boxed grids can be pasted into Import.** ASCII frames drawn with `+` and `-` rules are stripped alongside spaces and pipes before the 16/36/81-character check.
+- **6×6 share cards draw box rules at full weight.** Horizontal box lines used the column box count, so 3×2-box puzzles drew their middle rules thin.
+- **Install dismissal resets with the rest of the data.** The flag now lives in versioned settings instead of a loose `ayo.install.dismissed` key.
+- **`icon-512.png` is a real 512×512 image**, and the service worker caches shell entries individually, so one missing asset can no longer leave the cache empty.
+
 ## [1.4.6] — 2026-11-08
 
 ### Changed

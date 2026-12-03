@@ -20,15 +20,15 @@ Packs are static JSON in `src/data/packs.json`. The file is imported at build ti
     "puzzles": [
       {
         "id": "pack:starter:01",
-        "title": { "en": "Warm Up", "id": "Pemanasan" },
-        "givens": "530070000600195000098000060800060003400803001700020006060000280000419005000080079",
-        "solution": "534678912672195348198342567859761423426853791713924856961537284287419635345286179",
+        "title": { "en": "First steps", "id": "Langkah pertama" },
+        "givens": "109560208000089700020710965910850040004602100060031029891025070006140000205076301",
+        "solution": "179564238653289714428713965912857643384692157567431829891325476736148592245976381",
         "tier": "cozy",
-        "gradeScore": 12,
-        "techniques": { "nakedSingle": 24, "hiddenSingle": 9 },
+        "gradeScore": 37,
+        "techniques": { "nakedSingle": 37 },
         "notes": {
-          "en": "Start with the 3x3 boxes.",
-          "id": "Mulai dari kotak 3x3."
+          "en": "Cozy logic, hand-checked for a single solution.",
+          "id": "Logika cozy, diperiksa untuk satu solusi."
         }
       }
     ]

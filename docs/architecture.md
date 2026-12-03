@@ -102,7 +102,7 @@ The engine is covered by `tests/engine.test.ts`. Generation performance is measu
 
 ## Daily puzzles
 
-`app/daily.ts` derives the date key in UTC and builds the seed `ayo-daily-YYYY-MM-DD`. The weekday picks the tier: cozy, easy, medium, medium, hard, expert, medium. Because generation is deterministic and versioned by puzzle id, every device gets the same board. A `DailyRecord` stores the result; the streak walks backwards from today with one rest day allowed.
+`app/daily.ts` derives the date key in UTC and builds the seed `ayo-daily-YYYY-MM-DD`. The weekday picks the tier: cozy, easy, medium, medium, hard, expert, medium. Because generation is deterministic and versioned by puzzle id, every device gets the same board. A `DailyRecord` stores the result; the streak counts consecutive days back from today, and a missed day ends the run.
 
 ## Internationalisation
 

@@ -9,7 +9,7 @@ pnpm install
 pnpm dev
 ```
 
-Requirements: Node.js 22.12+ and pnpm 12+. The app has no backend and no environment variables.
+Requirements: Node.js 22.12+ (CI and `.nvmrc` run Node 24) and pnpm 12+. The app has no backend and no environment variables.
 
 Before opening a pull request:
 
@@ -44,7 +44,7 @@ pnpm build
 
 ## Adding a translation
 
-1. Add the key to the `en` object in `src/i18n/index.tsx`.
+1. Add the key to the `en` object in `src/i18n/copy.ts`.
 2. Add the same key to `id` with a natural Indonesian translation (not machine output pasted unedited).
 3. Run `pnpm i18n:check`.
 4. Check the layout at the longest string; Indonesian labels are often longer than English.

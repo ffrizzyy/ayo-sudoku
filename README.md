@@ -41,7 +41,7 @@ Ayo Sudoku! is a local-first Sudoku app that feels at home on a phone. There are
 
 ## Run it
 
-Requirements: **Node.js 22.12+** and **pnpm 12+**.
+Requirements: **Node.js 22.12+** (CI and `.nvmrc` run Node 24) and **pnpm 12+**.
 
 ```bash
 pnpm install

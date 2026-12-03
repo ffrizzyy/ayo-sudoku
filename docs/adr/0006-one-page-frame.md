@@ -32,5 +32,5 @@ A first attempt fixed the alignment by giving every screen its own width (`--scr
 - A new content screen inherits the frame automatically; if it needs a different body width, it is a composition rule, not a second frame.
 - The frame is one token: changing the page width is a one-line edit rather than eight.
 - A wide-screen composition is CSS only (plus small wrappers such as `.import-side` and `.lesson-body`), so DOM order, tab order and screen readers are unaffected.
-- `layout.mjs` in the QA suite asserts that each header matches its body, that all eight screens share the same inner left and right edge at 1280px, that each screen has a distinct computed signature, and that 390px and 430px still have no horizontal scroll.
+- A manual QA pass asserts that each header matches its body, that all eight screens share the same inner left and right edge at 1280px, that each screen has a distinct computed signature, and that 390px and 430px still have no horizontal scroll.
 - Writing an image-only layout later (for example a pack detail hero) means adding a breakpoint rule to `src/styles/screens.css`, not a second component.
