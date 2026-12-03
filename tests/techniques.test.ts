@@ -138,8 +138,10 @@ function fixturePuzzle(fixture: FixtureEntry): PuzzleDef {
   };
 }
 
-function handBuiltState(entries: Array<[cell: number, digits: number[]]>) {
-  const spec = makeSpec(9);
+function handBuiltState(
+  entries: Array<[cell: number, digits: number[]]>,
+  spec: BoardSpec = makeSpec(9),
+) {
   const geom = getGeometry(spec);
   const candidates = new Uint16Array(geom.cellCount);
   for (const [cell, digits] of entries) {
@@ -206,5 +208,59 @@ describe("hiddenTriple", () => {
     expect(step).not.toBeNull();
     expect(step!.technique).toBe("hiddenTriple");
     expect(step!.eliminations).toContainEqual({ cell: 0, digits: [4] });
+  });
+});
+
+describe("skyscraper", () => {
+  it("rejects a pattern that shares both ends (an X-Wing)", () => {
+    const { state, geom } = handBuiltState([
+      [0, [1]],
+      [1, [1]],
+      [9, [1]],
+      [10, [1]],
+    ]);
+    expect(findTechnique(state, geom, "skyscraper")).toBeNull();
+  });
+
+  it("does not fire when no cell sees both roofs", () => {
+    const { state, geom } = handBuiltState([
+      [0, [1]],
+      [1, [1]],
+      [73, [1]],
+      [80, [1]],
+    ]);
+    expect(findTechnique(state, geom, "skyscraper")).toBeNull();
+  });
+
+  it("eliminates through a diagonal peer", () => {
+    const { state, geom } = handBuiltState(
+      [
+        [0, [1]],
+        [4, [1]],
+        [30, [1]],
+        [31, [1]],
+        [60, [1]],
+      ],
+      makeSpec(9, "diagonal"),
+    );
+    const step = findTechnique(state, geom, "skyscraper");
+    expect(step).not.toBeNull();
+    expect(step!.eliminations).toContainEqual({ cell: 60, digits: [1] });
+  });
+
+  it("eliminates through a window peer", () => {
+    const { state, geom } = handBuiltState(
+      [
+        [49, [1]],
+        [50, [1]],
+        [67, [1]],
+        [70, [1]],
+        [60, [1]],
+      ],
+      makeSpec(9, "windoku"),
+    );
+    const step = findTechnique(state, geom, "skyscraper");
+    expect(step).not.toBeNull();
+    expect(step!.eliminations).toContainEqual({ cell: 60, digits: [1] });
   });
 });

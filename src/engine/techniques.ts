@@ -412,6 +412,78 @@ function findXWing({ values, candidates, geom }: SearchContext): LogicalStep | n
   return null;
 }
 
+function commonPeers(a: number, b: number, geom: Geometry): number[] {
+  const peersB = new Set(geom.peers[b]);
+  return geom.peers[a].filter((cell) => cell !== a && cell !== b && peersB.has(cell));
+}
+
+function findSkyscraper({ values, candidates, geom }: SearchContext): LogicalStep | null {
+  for (let digit = 1; digit <= geom.size; digit++) {
+    const bit = digitMask(digit);
+    const eliminationsFor = (roofA: number, roofB: number): Elimination[] =>
+      commonPeers(roofA, roofB, geom)
+        .filter((cell) => !values[cell] && (candidates[cell] & bit) !== 0)
+        .map((cell) => ({ cell, digits: [digit] }));
+
+    // Row based: two rows with exactly two candidates for the digit, sharing a
+    // single column. The two free ends are the roofs.
+    const rowPositions = geom.rows.map((row) =>
+      row.filter((cell) => !values[cell] && (candidates[cell] & bit) !== 0),
+    );
+    for (let r1 = 0; r1 < rowPositions.length; r1++) {
+      if (rowPositions[r1].length !== 2) continue;
+      for (let r2 = r1 + 1; r2 < rowPositions.length; r2++) {
+        if (rowPositions[r2].length !== 2) continue;
+        const cols1 = rowPositions[r1].map((cell) => geom.colOf[cell]);
+        const cols2 = rowPositions[r2].map((cell) => geom.colOf[cell]);
+        const shared = cols1.filter((col) => cols2.includes(col));
+        // Both ends shared is an X-Wing, no ends shared is not a pattern.
+        if (shared.length !== 1) continue;
+        const roofA = rowPositions[r1].find((cell) => geom.colOf[cell] !== shared[0]);
+        const roofB = rowPositions[r2].find((cell) => geom.colOf[cell] !== shared[0]);
+        if (roofA === undefined || roofB === undefined) continue;
+        const eliminations = eliminationsFor(roofA, roofB);
+        if (eliminations.length) {
+          return step("skyscraper", {
+            eliminations,
+            cells: [...rowPositions[r1], ...rowPositions[r2]],
+            unitCells: [...geom.rows[r1], ...geom.rows[r2]],
+            digit,
+          });
+        }
+      }
+    }
+
+    // Column based: mirrored search on columns.
+    const colPositions = geom.cols.map((col) =>
+      col.filter((cell) => !values[cell] && (candidates[cell] & bit) !== 0),
+    );
+    for (let c1 = 0; c1 < colPositions.length; c1++) {
+      if (colPositions[c1].length !== 2) continue;
+      for (let c2 = c1 + 1; c2 < colPositions.length; c2++) {
+        if (colPositions[c2].length !== 2) continue;
+        const rows1 = colPositions[c1].map((cell) => geom.rowOf[cell]);
+        const rows2 = colPositions[c2].map((cell) => geom.rowOf[cell]);
+        const shared = rows1.filter((row) => rows2.includes(row));
+        if (shared.length !== 1) continue;
+        const roofA = colPositions[c1].find((cell) => geom.rowOf[cell] !== shared[0]);
+        const roofB = colPositions[c2].find((cell) => geom.rowOf[cell] !== shared[0]);
+        if (roofA === undefined || roofB === undefined) continue;
+        const eliminations = eliminationsFor(roofA, roofB);
+        if (eliminations.length) {
+          return step("skyscraper", {
+            eliminations,
+            cells: [...colPositions[c1], ...colPositions[c2]],
+            unitCells: [...geom.cols[c1], ...geom.cols[c2]],
+            digit,
+          });
+        }
+      }
+    }
+  }
+  return null;
+}
+
 function findXYWing({ values, candidates, geom }: SearchContext): LogicalStep | null {
   for (let pivot = 0; pivot < geom.cellCount; pivot++) {
     if (values[pivot]) continue;
@@ -517,6 +589,7 @@ const SEARCHES: readonly SearchEntry[] = [
   { id: "nakedTriple", set: "core", run: findNakedTriple },
   { id: "hiddenTriple", set: "extended", run: findHiddenTriple },
   { id: "xWing", set: "core", run: findXWing },
+  { id: "skyscraper", set: "extended", run: findSkyscraper },
   { id: "xyWing", set: "core", run: findXYWing },
   { id: "swordfish", set: "core", run: findSwordfish },
 ];
