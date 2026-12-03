@@ -11,6 +11,7 @@ import {
   gradePuzzle,
   makeSpec,
   parseGrid,
+  parseImport,
   planHint,
   puzzleFromShareCode,
   puzzleFromValues,
@@ -480,6 +481,32 @@ describe("share codes", () => {
     expect(imported.tier).toBe("expert");
     expect(imported.techniques.skyscraper).toBe(1);
     expect(imported.solution).toBe(SOLUTION);
+  }, 30000);
+});
+
+describe("import parsing", () => {
+  it("accepts a boxed grid pasted with ASCII rules", () => {
+    const boxed = [
+      "+-------+-------+-------+",
+      "| 5 3 . | . 7 . | . . . |",
+      "| 6 . . | 1 9 5 | . . . |",
+      "| . 9 8 | . . . | . 6 . |",
+      "+-------+-------+-------+",
+      "| 8 . . | . 6 . | . . 3 |",
+      "| 4 . . | 8 . 3 | . . 1 |",
+      "| 7 . . | . 2 . | . . 6 |",
+      "+-------+-------+-------+",
+      "| . 6 . | . . . | 2 8 . |",
+      "| . . . | 4 1 9 | . . 5 |",
+      "| . . . | . 8 . | . 7 9 |",
+      "+-------+-------+-------+",
+    ].join("\n");
+    const parsed = parseImport(boxed);
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) {
+      expect(parsed.from).toBe("grid");
+      expect(parsed.puzzle.givens).toBe(PUZZLE.replace(/\./g, "0"));
+    }
   }, 30000);
 });
 

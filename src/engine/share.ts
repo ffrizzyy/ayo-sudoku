@@ -331,7 +331,7 @@ export function parseImport(input: string, spec: BoardSpec = makeSpec(9)): Impor
   if (text.length > MAX_CODE_LENGTH && text.replace(/[^0-9.]/g, "").length !== spec.size * spec.size) {
     return { ok: false, error: "code.tooLong" };
   }
-  const compact = text.replace(/[\s|_-]/g, "");
+  const compact = text.replace(/[\s|_+-]/g, "");
 
   if (/^[0-9.]{16}$|^[0-9.]{36}$|^[0-9.]{81}$/.test(compact)) {
     const size = Math.sqrt(compact.length) as Size;
