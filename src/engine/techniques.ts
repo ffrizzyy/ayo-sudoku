@@ -439,17 +439,35 @@ function findSwordfish({ values, candidates, geom }: SearchContext): LogicalStep
   return null;
 }
 
-const ORDERED_SEARCHES = [
-  findNakedSingle,
-  findHiddenSingle,
-  findPointing,
-  findNakedPair,
-  findHiddenPair,
-  findNakedTriple,
-  findXWing,
-  findXYWing,
-  findSwordfish,
+export type TechniqueSet = "core" | "extended";
+
+interface SearchEntry {
+  id: TechniqueId;
+  set: TechniqueSet;
+  run: (context: SearchContext) => LogicalStep | null;
+}
+
+/**
+ * One list, sorted ascending by weight, so a heavier technique never preempts a
+ * lighter one. Extended-only entries are skipped by the core set, which keeps
+ * seeded generation on exactly the same techniques it used before.
+ */
+const SEARCHES: readonly SearchEntry[] = [
+  { id: "nakedSingle", set: "core", run: findNakedSingle },
+  { id: "hiddenSingle", set: "core", run: findHiddenSingle },
+  { id: "pointing", set: "core", run: findPointing },
+  { id: "nakedPair", set: "core", run: findNakedPair },
+  { id: "hiddenPair", set: "core", run: findHiddenPair },
+  { id: "nakedTriple", set: "core", run: findNakedTriple },
+  { id: "xWing", set: "core", run: findXWing },
+  { id: "xyWing", set: "core", run: findXYWing },
+  { id: "swordfish", set: "core", run: findSwordfish },
 ];
+
+const CORE_SEARCHES = SEARCHES.filter((entry) => entry.set === "core");
+
+/** Technique ids in search order (ascending weight). */
+export const SEARCH_ORDER: readonly TechniqueId[] = SEARCHES.map((entry) => entry.id);
 
 export interface TechniqueState {
   values: number[];
@@ -461,13 +479,28 @@ export function stateFromValues(values: readonly number[], geom: Geometry): Tech
   return { values: copy, candidates: buildCandidates(copy, geom) };
 }
 
-export function findStep(state: TechniqueState, geom: Geometry): LogicalStep | null {
+export function findStep(
+  state: TechniqueState,
+  geom: Geometry,
+  set: TechniqueSet = "core",
+): LogicalStep | null {
   const context: SearchContext = { ...state, geom };
-  for (const search of ORDERED_SEARCHES) {
-    const found = search(context);
+  for (const entry of set === "extended" ? SEARCHES : CORE_SEARCHES) {
+    const found = entry.run(context);
     if (found) return found;
   }
   return null;
+}
+
+/** Runs only the named technique's search. Used by tests and fixture tooling. */
+export function findTechnique(
+  state: TechniqueState,
+  geom: Geometry,
+  id: TechniqueId,
+): LogicalStep | null {
+  const entry = SEARCHES.find((candidate) => candidate.id === id);
+  if (!entry) return null;
+  return entry.run({ ...state, geom });
 }
 
 /** Applies a step in place. Returns false if the step changed nothing. */
@@ -508,7 +541,11 @@ export interface GradeResult {
 
 const TIER_RANK = new Map<Tier, number>(TIERS.map((tier, index) => [tier, index]));
 
-export function gradePuzzle(values: readonly number[], spec: BoardSpec): GradeResult {
+export function gradePuzzle(
+  values: readonly number[],
+  spec: BoardSpec,
+  set: TechniqueSet = "core",
+): GradeResult {
   const geom = getGeometry(spec);
   const state = stateFromValues(values, geom);
   const techniques: Partial<Record<TechniqueId, number>> = {};
@@ -517,7 +554,7 @@ export function gradePuzzle(values: readonly number[], spec: BoardSpec): GradeRe
   let guard = 0;
 
   while (state.values.some((value) => value === 0) && guard++ < 1000) {
-    const step = findStep(state, geom);
+    const step = findStep(state, geom, set);
     if (!step) break;
     if (!applyStep(state, step, geom)) break;
     techniques[step.technique] = (techniques[step.technique] ?? 0) + 1;

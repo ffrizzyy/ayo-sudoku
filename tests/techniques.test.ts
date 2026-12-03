@@ -1,10 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
+  findStep,
+  findTechnique,
   formatGrid,
   generatePuzzle,
   getGeometry,
   makeSpec,
   parseGrid,
+  SEARCH_ORDER,
+  stateFromValues,
+  TECHNIQUE_WEIGHTS,
   type PuzzleDef,
   type Tier,
   type Variant,
@@ -67,5 +72,37 @@ describe("technique soundness", () => {
       source: "imported",
     };
     expect(() => replayPuzzle(puzzle)).toThrow(/solution/);
+  });
+});
+
+describe("technique sets", () => {
+  it("keeps the search order sorted by weight without duplicates", () => {
+    expect(new Set(SEARCH_ORDER).size).toBe(SEARCH_ORDER.length);
+    for (let index = 1; index < SEARCH_ORDER.length; index++) {
+      const previous = TECHNIQUE_WEIGHTS[SEARCH_ORDER[index - 1]];
+      const current = TECHNIQUE_WEIGHTS[SEARCH_ORDER[index]];
+      expect(current).toBeGreaterThanOrEqual(previous);
+    }
+  });
+
+  it("runs only the named technique in findTechnique", () => {
+    const spec = makeSpec(9);
+    const geom = getGeometry(spec);
+    const state = stateFromValues(parseGrid(PUZZLE, geom), geom);
+    let found = 0;
+    for (const id of SEARCH_ORDER) {
+      const step = findTechnique(state, geom, id);
+      if (!step) continue;
+      expect(step.technique).toBe(id);
+      found++;
+    }
+    expect(found).toBeGreaterThan(0);
+  });
+
+  it("treats the extended set as a superset of core", () => {
+    const spec = makeSpec(9);
+    const geom = getGeometry(spec);
+    const state = stateFromValues(parseGrid(PUZZLE, geom), geom);
+    expect(findStep(state, geom, "extended")).toEqual(findStep(state, geom, "core"));
   });
 });
