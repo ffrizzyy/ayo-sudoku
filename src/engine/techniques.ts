@@ -1,7 +1,7 @@
 import { digitMask, maskToDigits, popcount } from "./bitset";
 import { getGeometry, type Geometry } from "./board";
 import { buildCandidates } from "./solver";
-import { TIERS, type BoardSpec, type Tier } from "./types";
+import { TIERS, type BoardSpec, type Cage, type Thermo, type Tier } from "./types";
 
 export type TechniqueId =
   | "nakedSingle"
@@ -469,14 +469,28 @@ const CORE_SEARCHES = SEARCHES.filter((entry) => entry.set === "core");
 /** Technique ids in search order (ascending weight). */
 export const SEARCH_ORDER: readonly TechniqueId[] = SEARCHES.map((entry) => entry.id);
 
+export interface TechniqueClues {
+  cages?: readonly Cage[];
+  thermos?: readonly Thermo[];
+}
+
 export interface TechniqueState {
   values: number[];
   candidates: Uint16Array;
+  /** Cage and thermometer constraints, when the board carries them. */
+  clues?: TechniqueClues;
 }
 
-export function stateFromValues(values: readonly number[], geom: Geometry): TechniqueState {
+export function stateFromValues(
+  values: readonly number[],
+  geom: Geometry,
+  clues?: TechniqueClues,
+): TechniqueState {
   const copy = [...values];
-  return { values: copy, candidates: buildCandidates(copy, geom) };
+  const candidates = clues
+    ? buildCandidates(copy, geom, clues.cages, clues.thermos)
+    : buildCandidates(copy, geom);
+  return { values: copy, candidates, clues };
 }
 
 export function findStep(
@@ -523,6 +537,20 @@ export function applyStep(state: TechniqueState, step: LogicalStep, geom: Geomet
     if (mask !== state.candidates[cell]) {
       state.candidates[cell] = mask;
       changed = true;
+    }
+  }
+  // Peer elimination alone does not see cages or thermometers. Rebuild the
+  // clue-aware candidates and intersect: both sets are sound supersets of the
+  // truth, so their intersection stays sound and only ever shrinks.
+  if (state.clues) {
+    const rebuilt = buildCandidates(state.values, geom, state.clues.cages, state.clues.thermos);
+    for (let cell = 0; cell < geom.cellCount; cell++) {
+      if (state.values[cell]) continue;
+      const next = state.candidates[cell] & rebuilt[cell];
+      if (next !== state.candidates[cell]) {
+        state.candidates[cell] = next;
+        changed = true;
+      }
     }
   }
   return changed;

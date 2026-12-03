@@ -30,6 +30,8 @@ const CONFIGS: Array<{ variant: Variant; size: 4 | 6 | 9 }> = [
   { variant: "classic", size: 6 },
   { variant: "diagonal", size: 9 },
   { variant: "windoku", size: 9 },
+  { variant: "killer", size: 9 },
+  { variant: "thermo", size: 9 },
 ];
 
 function samplePuzzles(count: number): PuzzleDef[] {

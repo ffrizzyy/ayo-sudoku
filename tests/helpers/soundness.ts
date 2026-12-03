@@ -42,7 +42,11 @@ export function replayPuzzle(puzzle: PuzzleDef, options: SoundnessOptions = {}):
   if (solution.length !== geom.cellCount) {
     throw new Error(`${label(puzzle)}: solution length does not match board`);
   }
-  const state = stateFromValues(values, geom);
+  const clues =
+    puzzle.cages?.length || puzzle.thermos?.length
+      ? { cages: puzzle.cages, thermos: puzzle.thermos }
+      : undefined;
+  const state = stateFromValues(values, geom, clues);
   const maxSteps = options.maxSteps ?? geom.cellCount * 4;
   let steps = 0;
 

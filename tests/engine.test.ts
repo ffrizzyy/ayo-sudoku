@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  applyStep,
   countSolutions,
   decodeShareCode,
   encodeShareCode,
@@ -241,14 +242,52 @@ describe("generator", () => {
     ).toBe(0);
   });
 
-  it("hints from the solution when cages make techniques unavailable", () => {
+  it("names a real technique on a killer board with clue-aware candidates", () => {
     const spec = makeSpec(9, "killer");
-    const result = generatePuzzle({ tier: "medium", spec, seed: "killer-hint" });
+    const result = generatePuzzle({ tier: "medium", spec, seed: "killer-pick-76" });
     const values = parseGrid(result.puzzle.givens, getGeometry(spec));
     const solution = result.puzzle.solution.split("").map(Number);
     const plan = planHint(values, solution, spec, result.puzzle.cages);
+    expect(plan.kind).toBe("step");
+    expect(plan.technique).not.toBeNull();
+    expect(plan.technique).not.toBe("nakedSingle");
     expect(plan.placement).toBeDefined();
     expect(solution[plan.placement!.cell]).toBe(plan.placement!.digit);
+  }, 60000);
+
+  it("falls back to a solution reveal when no killer technique applies", () => {
+    const spec = makeSpec(9, "killer");
+    const result = generatePuzzle({ tier: "medium", spec, seed: "killer-hintscan-17" });
+    const values = parseGrid(result.puzzle.givens, getGeometry(spec));
+    const solution = result.puzzle.solution.split("").map(Number);
+    const plan = planHint(values, solution, spec, result.puzzle.cages);
+    expect(plan.kind).toBe("solution");
+    expect(plan.technique).toBeNull();
+    expect(solution[plan.placement!.cell]).toBe(plan.placement!.digit);
+  }, 60000);
+
+  it("refreshes cage candidates after a placement", () => {
+    const spec = makeSpec(9, "killer");
+    const result = generatePuzzle({ tier: "medium", spec, seed: "killer-hintscan-8" });
+    const geom = getGeometry(spec);
+    const values = parseGrid(result.puzzle.givens, geom);
+    const solution = result.puzzle.solution.split("").map(Number);
+    const state = stateFromValues(values, geom, { cages: result.puzzle.cages });
+    const cage = result.puzzle.cages!.find(
+      (entry) => entry.cells.filter((cell) => values[cell] === 0).length >= 2,
+    );
+    expect(cage).toBeDefined();
+    const cell = cage!.cells.find((entry) => values[entry] === 0)!;
+    const digit = solution[cell];
+    applyStep(
+      state,
+      { technique: "nakedSingle", placements: [{ cell, digit }], eliminations: [], cells: [], unitCells: [], weight: 1 },
+      geom,
+    );
+    for (const other of cage!.cells) {
+      if (other === cell || state.values[other]) continue;
+      expect(state.candidates[other] & (1 << (digit - 1))).toBe(0);
+    }
   }, 60000);
 
   it("generates a thermo puzzle with increasing thermometers", () => {
@@ -320,12 +359,19 @@ describe("generator", () => {
     expect(makeSpec(6, "thermo").variant).toBe("classic");
   });
 
-  it("hints from the solution when thermometers make techniques unavailable", () => {
-    const spec = makeSpec(9, "thermo");
-    const result = generatePuzzle({ tier: "medium", spec, seed: "thermo-hint" });
-    const values = parseGrid(result.puzzle.givens, getGeometry(spec));
+  it("names a real technique on a thermo board with clue-aware candidates", () => {
+    // A classic board whose first step is a hidden single, plus a thermometer
+    // over an empty cell and a filled, larger neighbour: a valid Thermo board
+    // whose clue-aware candidates now surface the hidden single.
+    const classic = makeSpec(9);
+    const result = generatePuzzle({ tier: "medium", spec: classic, seed: "hidden-first-0" });
+    const values = parseGrid(result.puzzle.givens, getGeometry(classic));
     const solution = result.puzzle.solution.split("").map(Number);
-    const plan = planHint(values, solution, spec, undefined, result.puzzle.thermos);
+    const spec = makeSpec(9, "thermo");
+    const plan = planHint(values, solution, spec, undefined, [[0, 1]]);
+    expect(plan.kind).toBe("step");
+    expect(plan.technique).not.toBeNull();
+    expect(plan.technique).not.toBe("nakedSingle");
     expect(plan.placement).toBeDefined();
     expect(solution[plan.placement!.cell]).toBe(plan.placement!.digit);
   }, 60000);
