@@ -123,18 +123,23 @@ async function drawCard(puzzle: PuzzleDef, tierLabel: string, timeLabel: string,
     ctx.fill();
   }
 
-  // Cell lines, with heavier lines around each box.
+  // Cell lines, with heavier lines around each box. The two axes can have
+  // different box counts (6×6 is 3 wide by 2 tall), so weight them separately.
+  const thin = dark ? "rgba(235,235,245,0.1)" : "rgba(60,60,67,0.09)";
   for (let i = 0; i <= size; i++) {
-    const strong = i % geom.boxCols === 0;
-    ctx.strokeStyle = strong ? line : dark ? "rgba(235,235,245,0.1)" : "rgba(60,60,67,0.09)";
-    ctx.lineWidth = strong ? 4 : 1.5;
     const x = boardX + i * cell;
     const y = boardY + i * cell;
+    const strongCol = i % geom.boxCols === 0;
+    ctx.strokeStyle = strongCol ? line : thin;
+    ctx.lineWidth = strongCol ? 4 : 1.5;
     ctx.beginPath();
     ctx.moveTo(x, boardY);
     ctx.lineTo(x, boardY + boardSize);
     ctx.stroke();
-    if (i % geom.boxRows === 0) {
+    const strongRow = i % geom.boxRows === 0;
+    if (strongRow) {
+      ctx.strokeStyle = line;
+      ctx.lineWidth = 4;
       ctx.beginPath();
       ctx.moveTo(boardX, y);
       ctx.lineTo(boardX + boardSize, y);
