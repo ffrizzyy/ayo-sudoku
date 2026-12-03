@@ -487,4 +487,23 @@ describe("hints", () => {
     expect(hint.kind).toBe("conflict");
     expect(hint.cells).toContain(2);
   });
+
+  it("uses extended techniques when the core set is stuck", () => {
+    const spec = makeSpec(9);
+    const geom = getGeometry(spec);
+    const values = parseGrid(
+      "200094001047000090900000040804309010000000000070012008050000037700000620400000009",
+      geom,
+    );
+    const solution = parseGrid(
+      "283694751647581293915237846864379512321865974579412368156928437798143625432756189",
+      geom,
+    );
+    expect(findStep(stateFromValues(values, geom), geom, "core")).toBeNull();
+    const hint = planHint(values, solution, spec);
+    expect(hint.kind).toBe("step");
+    expect(hint.technique).toBe("hiddenTriple");
+    expect(hint.placement).toBeDefined();
+    expect(solution[hint.placement!.cell]).toBe(hint.placement!.digit);
+  });
 });

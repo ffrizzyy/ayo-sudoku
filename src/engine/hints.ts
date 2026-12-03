@@ -89,14 +89,14 @@ export function planHint(
 
   const clues = cages?.length || thermos?.length ? { cages, thermos } : undefined;
   let state = stateFromValues(values, geom, clues);
-  const first = findStep(state, geom);
+  const first = findStep(state, geom, "extended");
   let placement: Placement | undefined = first?.placements[0];
 
   if (!placement && first) {
     let guard = 0;
     let walk = state;
     while (guard++ < 80) {
-      const next = findStep(walk, geom);
+      const next = findStep(walk, geom, "extended");
       if (!next) break;
       applyStep(walk, next, geom);
       if (next.placements.length) {
